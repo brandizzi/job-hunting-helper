@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Version** | 0.7 |
+| **Version** | 0.9 |
 | **Date** | 2026-12-21 |
 | **Scope** | MVP (Phase 1): authentication, applicant profile, manual application tracking |
 
@@ -18,12 +18,16 @@
 | 0.5 | Several recruiters per application; a recruiter's organization is an employer; application notes become dated note records (first step towards a contact log). |
 | 0.6 | A recruiter is a person's name tied to one organization (required); each person–organization relationship is a separate recruiter record. |
 | 0.7 | No recruiter roles on applications; linking recruiter records to a person entity deferred to a later phase. No open questions left. |
+| 0.8 | Skills are private to each applicant; a global list of skills feeds autocomplete. |
+| 0.9 | Password reset by email moved out of the first release. |
 
 ### Related documents
 
-- **Technical Requirements Document** (to be written) — technologies, stack,
-  architecture, hosting and deployment. This PRD deliberately makes no
-  technology decisions.
+- [**Technical Requirements Document**](TRD.md) — technologies, stack,
+  architecture and packaging. This PRD deliberately makes no technology
+  decisions.
+- [**ADR 0001**](ADR/0001-production-deployment.md) — production hosting and
+  deployment.
 
 ---
 
@@ -124,8 +128,10 @@ invitation.
   went well, next step is a take-home test"). The first step towards a full
   log of contacts in a later phase.
 - **Skill** — a single word or short expression ("Java", "Cloud Computing").
-  A record of its own, shared by applicants, experiences and applications, so
-  they can later be compared.
+  A record of its own, private to an applicant and shared by their profile,
+  experiences and applications, so they can later be compared.
+- **Global skill** — a suggested skill name, available to every user when
+  entering skills. Contains no user data.
 - **Partial date** — a date given as month and year ("March 2021") or as year
   only ("2021"). Used for all dates in the applicant profile (see 7.2).
 
@@ -138,7 +144,7 @@ invitation.
 | US-2 | log in and log out | only I can see my data | Must |
 | US-3 | change my password | I can keep my account secure | Must |
 | US-4 | invite someone by creating an invitation link | they can create their own account | Must |
-| US-5 | reset a forgotten password by email | I don't lose access to my data | Should |
+| US-5 | reset a forgotten password by email | I don't lose access to my data | Later |
 | **Applicant profile** | | | |
 | US-6 | fill in my name, email, description and locations | my basic resume information is stored | Must |
 | US-7 | add any number of links to my profiles (GitHub, LinkedIn…) | they can appear in generated resumes | Must |
@@ -197,8 +203,9 @@ invitation.
 - **Log in / log out.** Sessions persist across browser restarts until
   logout or expiry (e.g. 30 days of inactivity).
 - **Change password** (requires the current password).
-- **Password reset** via a time-limited, single-use link sent by email
-  (Should — requires an email-sending service).
+- **Password reset by email** is not part of the first release, which sends
+  no email. Until then, whoever operates the installation can help a user who
+  forgot their password (see the Technical Requirements Document).
 - **Every page and API endpoint** except login, password reset and
   sign-up through an invitation requires an authenticated session.
 - **Authorization:** a user can read and change only records belonging to
@@ -332,11 +339,17 @@ are offered for addition to the applicant's skill list (the user confirms).
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `id` | identifier | auto | |
-| `name` | text | yes | A word or short expression: "Java", "Cloud Computing". Unique (case-insensitive, trimmed); the first spelling entered is kept for display. |
+| `applicant_id` | ref | yes | Skills are private to each applicant. |
+| `name` | text | yes | A word or short expression: "Java", "Cloud Computing". Unique per applicant (case-insensitive, trimmed); the first spelling entered is kept for display. |
 
-Skills form a shared vocabulary used by applicants, experiences and
-applications. Entering a skill offers autocomplete from existing skills, and
-creates a new one when there is no match.
+Skills form one vocabulary per applicant, used by their profile, experiences
+and applications. Entering a skill offers autocomplete from the applicant's
+own skills and from a **global list** of common skills. Choosing a global
+skill, or typing one that has no match, creates a private skill.
+
+The global list (`global_skill`: `id`, `name`) is maintained by whoever
+operates the installation. Skills typed by users are never added to it
+automatically, because other users would see them.
 
 The applicant's skills are a many-to-many link (`applicant_skill`:
 `applicant_id`, `skill_id`, `position`).
@@ -543,6 +556,7 @@ erDiagram
     APPLICANT ||--o{ EDUCATION : has
     APPLICANT ||--o{ LANGUAGE : speaks
     APPLICANT ||--o{ CERTIFICATE : holds
+    APPLICANT ||--o{ SKILL : owns
     APPLICANT ||--o{ APPLICANT_SKILL : has
     SKILL ||--o{ APPLICANT_SKILL : ""
     APPLICANT ||--o{ APPLICATION : submits
@@ -622,6 +636,11 @@ erDiagram
     }
     SKILL {
         id id
+        id applicant_id
+        text name
+    }
+    GLOBAL_SKILL {
+        id id
         text name
     }
 ```
@@ -630,8 +649,8 @@ Deleting a user deletes their applicant and everything that belongs to it.
 Deleting an employer that still has experiences, applications or recruiters
 is refused (merge it into another employer instead). Deleting an application
 deletes its notes and its links to recruiters, but not the recruiters. Deleting a recruiter unlinks them
-from their applications. Skills are never deleted automatically, since they
-are shared.
+from their applications. Skills are not deleted when the records using them
+are, only together with their applicant.
 
 ## 9. Non-functional requirements
 
@@ -654,8 +673,8 @@ These are not MVP features, but MVP decisions should not block them:
 - **Structured applicant profile.** Resume generation reads the applicant's
   experiences, education, skills, languages and certificates directly, instead
   of parsing an existing resume.
-- **Shared skill vocabulary.** Because applicants, experiences and
-  applications point to the same `Skill` records, matching and gap analysis
+- **One skill vocabulary per applicant.** Because an applicant's profile,
+  experiences and applications point to the same `Skill` records, matching and gap analysis
   are simple queries: "this job requires Kubernetes, you don't list it", or
   "you used Java in 3 jobs, from 2015 to now".
 - **Required vs. nice-to-have.** Lets fit scoring weigh missing required
@@ -691,8 +710,8 @@ These are not MVP features, but MVP decisions should not block them:
 None at the moment.
 
 Technology, architecture, hosting and deployment questions are out of scope
-for this document and will be answered in the Technical Requirements
-Document.
+for this document. They are answered in the Technical Requirements Document
+and in ADR 0001.
 
 ## 13. Out of scope (explicit)
 
