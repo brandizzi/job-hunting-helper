@@ -1,0 +1,72 @@
+# Instructions for coding agents
+
+Job Hunting Helper is a web app for tracking job applications. Users keep an
+applicant profile and record the openings they apply to.
+
+## Read first
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): the Git workflow. **Always follow it.**
+  In short: rebase, never create merge commits.
+- [docs/PRD.md](docs/PRD.md): what the app does. Read the relevant section
+  before building a feature.
+- [docs/TRD.md](docs/TRD.md): how it is built. Read the relevant section
+  before writing code. The rules below are only a summary; if they disagree
+  with the TRD, the TRD wins.
+- [docs/ADR/](docs/ADR/): decision records, including production deployment.
+
+The TRD marks choices as Decided, Proposed or Open. Do not replace a Decided
+choice. Ask before departing from a Proposed one. When a decision changes,
+update the document and its changelog too.
+
+## Stack
+
+- TypeScript in strict mode, in one repository with npm workspaces:
+  `backend/`, `frontend/` and `e2e/`.
+- Backend: NestJS, TypeORM, PostgreSQL.
+- Frontend: Next.js (App Router), React, Redux Toolkit with RTK Query,
+  Bootstrap, Tiptap.
+- Tests: Jest. Packaging: Docker.
+
+Do not add Vite, Vitest, React Router, TanStack Query or CKEditor; they were
+considered and rejected.
+
+## Backend rules
+
+- Use TypeORM's **Data Mapper** pattern: entities never extend `BaseEntity`,
+  and all persistence goes through injected repositories.
+- Controllers handle HTTP, services hold business rules, and repositories
+  load and save. Controllers return DTOs, never entities.
+- Change the schema only through migrations. Never turn on `synchronize`.
+- Operations that write to several tables run in one transaction.
+
+## Frontend rules
+
+- Write components as **functions with hooks**, never as classes.
+- Call the API only through RTK Query hooks. Fetch private data in the
+  browser, not while Next.js renders on the server.
+- Next.js only serves the UI: no database access, API routes or server
+  actions.
+
+## Security rules
+
+- Take the applicant ID from the session, never from the request, and filter
+  every query on private data by it.
+- Check ownership of IDs inside request bodies too. Another user's record
+  gives `404`, never `403`.
+- Sanitize job descriptions on the backend at every save. Render them only
+  through the one component allowed to use `dangerouslySetInnerHTML`.
+- Never add skills typed by users to the global skill list.
+- Never log or commit passwords, tokens, cookies or other secrets.
+
+## Tests
+
+- Every backend and frontend change comes with unit tests.
+- Test database behaviour and authorization against a real PostgreSQL, not an
+  in-memory substitute.
+- The backend runs Jest in ES module mode, because NestJS 12 requires it. See
+  TRD section 9.2 before changing the Jest setup.
+
+## Scope
+
+The MVP has no LLM features. Do not add LLM libraries, job queues or
+placeholder tables for later phases.
