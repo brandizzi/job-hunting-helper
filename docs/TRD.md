@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Version** | 0.4 |
+| **Version** | 0.5 |
 | **Date** | 2026-12-21 |
 | **Scope** | MVP (Phase 1), as defined in the [PRD](PRD.md) version 0.9 |
 
@@ -15,6 +15,7 @@
 | 0.2 | Next.js, Redux with RTK Query, CKEditor and Jest decided; private skills with a global suggestion list; web and API run as two containers from one image. |
 | 0.3 | Tiptap replaces CKEditor; no password reset by email in the first release; initial global skill list added. |
 | 0.4 | Production deployment moved to its own record, [ADR 0001](ADR/0001-production-deployment.md). |
+| 0.5 | Project license: AGPL 3 or later, with a source code link in the UI. |
 
 ### How to read this document
 
@@ -50,6 +51,7 @@ section 1 or mark an item as decided.
 | Unit tests | Required for backend and frontend | Decided |
 | Backend integration tests, end-to-end tests | Wanted in addition to unit tests | Decided |
 | Packaging | Docker image | Decided |
+| Project license | [AGPL 3 or later](../LICENSE); dependencies must be compatible with it | Decided |
 | Test runner | Jest; other tools in [9.2](#92-frameworks) | Decided |
 | Skills | Private to each applicant, with a global list feeding autocomplete | Decided |
 | Language | TypeScript, in strict mode, for backend and frontend | Proposed |
@@ -328,6 +330,9 @@ requires `invitation.created_by` to be nullable.
 - Validation runs in the browser for quick feedback and always again on the
   server. Server errors appear next to their fields.
 - A `401` response sends the user to the login page and back afterwards.
+- Every page, including login, has a footer link to the source code of the
+  running version. The AGPL requires modified versions used over a network to
+  offer their source to users, so the address is configurable (`SOURCE_URL`).
 
 ### 6.4 Rendering
 
@@ -357,7 +362,7 @@ requires `invitation.created_by` to be nullable.
 
 - Configuration comes from environment variables and is validated at startup;
   the app refuses to start if something is missing. Main variables:
-  `DATABASE_URL`, `SESSION_SECRET`, `APP_URL` and `PORT`.
+  `DATABASE_URL`, `SESSION_SECRET`, `APP_URL`, `PORT` and `SOURCE_URL`.
 - Secrets are never committed. An `.env.example` file documents the
   variables.
 - Logs are JSON on standard output, with a request ID. Passwords, tokens,
