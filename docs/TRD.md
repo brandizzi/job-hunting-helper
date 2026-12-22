@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Version** | 0.6 |
+| **Version** | 0.7 |
 | **Date** | 2026-12-21 |
 | **Scope** | MVP (Phase 1), as defined in the [PRD](PRD.md) version 0.9 |
 
@@ -17,6 +17,7 @@
 | 0.4 | Production deployment moved to its own record, [ADR 0001](ADR/0001-production-deployment.md). |
 | 0.5 | Project license: AGPL 3 or later, with a source code link in the UI. |
 | 0.6 | Configuration variables updated to match the project skeleton. |
+| 0.7 | TanStack Query and React's own state replace Redux and RTK Query. |
 
 ### How to read this document
 
@@ -45,7 +46,8 @@ section 1 or mark an item as decided.
 | Persistence | TypeORM, with the **Data Mapper** pattern | Decided |
 | Database | PostgreSQL | Decided |
 | Frontend | Next.js and React, with **function components** only | Decided |
-| Frontend state and server data | Redux Toolkit with RTK Query | Decided |
+| Frontend server data | TanStack Query | Decided |
+| Other frontend state | React's `useState`, with no global state library | Decided |
 | Formatted-text editor | Tiptap | Decided |
 | Password reset by email | Not in the first release; see [section 8](#8-email-and-password-reset) | Decided |
 | Styling | Bootstrap | Decided |
@@ -116,7 +118,7 @@ frontend/
   src/
     app/           Next.js routes and layouts
     components/  hooks/
-    store/         Redux store and RTK Query API
+    api/           API client and TanStack Query hooks
 e2e/
 data/              global skill list
 docs/
@@ -174,8 +176,8 @@ compose.yaml
 - **Request size.** The JSON body limit is raised to 1 MB: the usual Express
   default of 100 KB is too small for the descriptions the PRD requires.
 - **Documentation.** An OpenAPI description is generated from the code, and
-  the RTK Query endpoints and types are generated from it with
-  `@rtk-query/codegen-openapi`.
+  the frontend's API types are generated from it with
+  `openapi-typescript`.
 
 ## 4. Data storage
 
@@ -307,9 +309,9 @@ requires `invitation.created_by` to be nullable.
   `react-error-boundary` provides them.
 - Pages compose components and load data; reusable components receive data
   through props.
-- Calls to the backend go through RTK Query hooks, never through `fetch` in a
-  component.
-- The Redux store is emptied on logout, so the next user of the same browser
+- Calls to the backend go through the TanStack Query hooks in `src/api`,
+  never through `fetch` in a component.
+- The TanStack Query cache is cleared on logout, so the next user of the same browser
   cannot see cached data.
 
 ### 6.2 Libraries
@@ -317,8 +319,8 @@ requires `invitation.created_by` to be nullable.
 | Need | Choice | State | Notes |
 |---|---|---|---|
 | Framework and routing | Next.js, App Router | Decided (App Router proposed) | See 6.4. |
-| Shared state | Redux Toolkit | Decided | Only for state shared across pages. Form and local UI state stay in components. |
-| Server data | RTK Query | Decided | The only way components reach the API. Its tags refresh affected data after a change. |
+| Server data | TanStack Query | Decided | The only way components reach the API. After a change, the affected query keys are invalidated so their data is fetched again. |
+| Other state | `useState` | Decided | Stays in the component that uses it, or its closest shared parent. List filters go in the page URL, so they survive a reload. |
 | Description editor | Tiptap | Decided | See 6.5. |
 | Bootstrap components | `react-bootstrap` | Proposed | Modals, dropdowns and forms as React components, without Bootstrap's own JavaScript changing the page behind React's back. |
 | Forms | React Hook Form | Proposed | Suits long forms with repeated sections. |
@@ -337,10 +339,10 @@ requires `invitation.created_by` to be nullable.
 
 ### 6.4 Rendering
 
-- Pages that show user data fetch it **in the browser** with RTK Query. They
+- Pages that show user data fetch it **in the browser** with TanStack Query. They
   are Client Components (`'use client'`); layouts can be Server Components.
 - Next.js does not fetch private data while rendering. That would duplicate
-  the RTK Query cache, and `SameSite=Strict` cookies are missing when a user
+  the TanStack Query cache, and `SameSite=Strict` cookies are missing when a user
   arrives from a link on another site, so they would appear logged out.
 - For the same reason, `proxy.ts` does not decide whether a user is logged
   in. The UI asks `GET /api/auth/me`, and the API enforces access.

@@ -1,13 +1,13 @@
 'use client';
 
 import Alert from 'react-bootstrap/Alert';
-import { useGetHealthQuery } from '@/store/api';
+import { useHealth } from '@/api/health';
 
 /** Placeholder for the first screens: shows that the UI reaches the API. */
 export function ApiStatus() {
-  const { isLoading, isError } = useGetHealthQuery();
+  const { isPending, isError } = useHealth();
 
-  if (isLoading) return <p>Connecting to the server…</p>;
+  if (isPending) return <p>Connecting to the server…</p>;
   if (isError) {
     return <Alert variant="danger">The server is not available.</Alert>;
   }

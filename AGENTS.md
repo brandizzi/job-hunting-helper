@@ -23,11 +23,11 @@ update the document and its changelog too.
 - TypeScript in strict mode, in one repository with npm workspaces:
   `backend/`, `frontend/` and `e2e/`.
 - Backend: NestJS, TypeORM, PostgreSQL.
-- Frontend: Next.js (App Router), React, Redux Toolkit with RTK Query,
+- Frontend: Next.js (App Router), React, TanStack Query,
   Bootstrap, Tiptap.
 - Tests: Jest. Packaging: Docker.
 
-Do not add Vite, Vitest, React Router, TanStack Query or CKEditor; they were
+Do not add Vite, Vitest, React Router, Redux or CKEditor; they were
 considered and rejected.
 
 ## Commands
@@ -59,7 +59,8 @@ npm run test:integration   # needs Docker, or TEST_DATABASE_URL
 ## Frontend rules
 
 - Write components as **functions with hooks**, never as classes.
-- Call the API only through RTK Query hooks. Fetch private data in the
+- Call the API only through the TanStack Query hooks in `src/api`. Keep other
+  state in `useState`, without a global state library. Fetch private data in the
   browser, not while Next.js renders on the server.
 - Next.js only serves the UI: no database access, API routes or server
   actions.

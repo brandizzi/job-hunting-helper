@@ -2,8 +2,8 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
+import { ApiProvider } from '@/api/api-provider';
 import { Footer } from '@/components/footer';
-import { StoreProvider } from '@/store/store-provider';
 
 export const metadata: Metadata = {
   title: 'Job Hunting Helper',
@@ -25,9 +25,9 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className="d-flex flex-column min-vh-100">
-        <StoreProvider>
+        <ApiProvider>
           <main className="container flex-grow-1 py-4">{children}</main>
-        </StoreProvider>
+        </ApiProvider>
         <Footer sourceUrl={sourceUrl} />
       </body>
     </html>

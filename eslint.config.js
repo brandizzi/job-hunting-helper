@@ -21,7 +21,8 @@ export default defineConfig([
       'no-restricted-syntax': [
         'error',
         {
-          selector: 'ClassDeclaration[superClass], ClassExpression[superClass]',
+          selector:
+            ':matches(ClassDeclaration, ClassExpression):matches([superClass.name=/^(Pure)?Component$/], [superClass.property.name=/^(Pure)?Component$/])',
           message: 'Write React components as functions with hooks.',
         },
       ],
