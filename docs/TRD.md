@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Version** | 0.5 |
+| **Version** | 0.6 |
 | **Date** | 2026-12-21 |
 | **Scope** | MVP (Phase 1), as defined in the [PRD](PRD.md) version 0.9 |
 
@@ -16,6 +16,7 @@
 | 0.3 | Tiptap replaces CKEditor; no password reset by email in the first release; initial global skill list added. |
 | 0.4 | Production deployment moved to its own record, [ADR 0001](ADR/0001-production-deployment.md). |
 | 0.5 | Project license: AGPL 3 or later, with a source code link in the UI. |
+| 0.6 | Configuration variables updated to match the project skeleton. |
 
 ### How to read this document
 
@@ -362,9 +363,10 @@ requires `invitation.created_by` to be nullable.
 
 - Configuration comes from environment variables and is validated at startup;
   the app refuses to start if something is missing. Main variables:
-  `DATABASE_URL`, `SESSION_SECRET`, `APP_URL`, `PORT` and `SOURCE_URL`.
-- Secrets are never committed. An `.env.example` file documents the
-  variables.
+  `DATABASE_URL`, `SESSION_SECRET`, `APP_URL`, `PORT` and `TRUST_PROXY` for the
+  API; `PORT` and `SOURCE_URL` for the UI.
+- Secrets are never committed. An `.env.example` file in each workspace
+  documents its variables.
 - Logs are JSON on standard output, with a request ID. Passwords, tokens,
   cookies and request bodies are never logged.
 

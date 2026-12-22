@@ -3,7 +3,36 @@
 A web application for tracking job applications: keep a professional profile
 and record each opening you apply to, from the job description to its outcome.
 
-The project is at the design stage; there is no code to run yet.
+The project is at an early stage: the skeleton runs, but no features exist yet.
+
+## Development
+
+You need Node.js 26 and Docker with the Compose plugin.
+
+```
+npm install
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+docker compose up -d --wait
+npm run migration:run -w backend
+npm run dev
+```
+
+Then open http://localhost:3000. The API runs on port 3001, and is also
+available at http://localhost:3000/api.
+
+| Command | Purpose |
+|---|---|
+| `npm test` | Unit tests, backend and frontend |
+| `npm run test:integration` | Backend tests against a real PostgreSQL, started with Docker |
+| `npm run lint` | ESLint and formatting check |
+| `npm run format` | Format the code |
+| `npm run typecheck` | Type checking |
+| `npm run build` | Production build |
+| `docker build -t job-hunting-helper .` | Build the image |
+
+To run the integration tests without Docker, set `TEST_DATABASE_URL` to an
+empty database that can be thrown away.
 
 ## Documentation
 

@@ -1,0 +1,11 @@
+'use client';
+
+import { type ReactNode, useState } from 'react';
+import { Provider } from 'react-redux';
+import { makeStore } from './store';
+
+/** One store per page load, so server requests never share state. */
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [store] = useState(makeStore);
+  return <Provider store={store}>{children}</Provider>;
+}

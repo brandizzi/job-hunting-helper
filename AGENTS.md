@@ -30,6 +30,19 @@ update the document and its changelog too.
 Do not add Vite, Vitest, React Router, TanStack Query or CKEditor; they were
 considered and rejected.
 
+## Commands
+
+Run these from the repository root before finishing a change:
+
+```
+npm run lint
+npm run typecheck
+npm test
+npm run test:integration   # needs Docker, or TEST_DATABASE_URL
+```
+
+`npm run format` fixes formatting. The README explains how to run the app.
+
 ## Backend rules
 
 - Use TypeORM's **Data Mapper** pattern: entities never extend `BaseEntity`,
@@ -37,6 +50,10 @@ considered and rejected.
 - Controllers handle HTTP, services hold business rules, and repositories
   load and save. Controllers return DTOs, never entities.
 - Change the schema only through migrations. Never turn on `synchronize`.
+- List every new entity and migration in
+  `backend/src/database/database-options.ts`.
+- Relative imports end in `.ts`. The compiler rewrites them to `.js` in the
+  build (`rewriteRelativeImportExtensions`).
 - Operations that write to several tables run in one transaction.
 
 ## Frontend rules
