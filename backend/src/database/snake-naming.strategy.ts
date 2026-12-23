@@ -1,4 +1,8 @@
-import { DefaultNamingStrategy, type NamingStrategyInterface } from 'typeorm';
+import {
+  DefaultNamingStrategy,
+  type NamingStrategyInterface,
+  type Table,
+} from 'typeorm';
 
 function snakeCase(name: string): string {
   return name
@@ -47,5 +51,43 @@ export class SnakeNamingStrategy
     columnName?: string,
   ): string {
     return snakeCase(`${tableName}_${columnName || propertyName}`);
+  }
+
+  // Constraints and indexes get the names PostgreSQL itself would choose,
+  // instead of TypeORM's hashes, so that migrations can be written by hand.
+
+  override primaryKeyName(table: Table | string): string {
+    return `${this.getTableName(table)}_pkey`;
+  }
+
+  override foreignKeyName(table: Table | string, columns: string[]): string {
+    return this.constraintName(table, columns, 'fkey');
+  }
+
+  override uniqueConstraintName(
+    table: Table | string,
+    columns: string[],
+  ): string {
+    return this.constraintName(table, columns, 'key');
+  }
+
+  /** The unique constraint of a one-to-one relation. */
+  override relationConstraintName(
+    table: Table | string,
+    columns: string[],
+  ): string {
+    return this.constraintName(table, columns, 'key');
+  }
+
+  override indexName(table: Table | string, columns: string[]): string {
+    return this.constraintName(table, columns, 'idx');
+  }
+
+  private constraintName(
+    table: Table | string,
+    columns: string[],
+    suffix: string,
+  ): string {
+    return [this.getTableName(table), ...columns, suffix].join('_');
   }
 }

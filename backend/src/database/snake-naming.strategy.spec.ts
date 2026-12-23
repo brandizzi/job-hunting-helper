@@ -24,4 +24,20 @@ describe('SnakeNamingStrategy', () => {
   it('names foreign keys', () => {
     expect(strategy.joinColumnName('createdBy', 'id')).toBe('created_by_id');
   });
+
+  it('names constraints and indexes as PostgreSQL does', () => {
+    expect(strategy.primaryKeyName('skill')).toBe('skill_pkey');
+    expect(strategy.foreignKeyName('applicant', ['user_id'])).toBe(
+      'applicant_user_id_fkey',
+    );
+    expect(strategy.uniqueConstraintName('language', ['a', 'b'])).toBe(
+      'language_a_b_key',
+    );
+    expect(strategy.relationConstraintName('applicant', ['user_id'])).toBe(
+      'applicant_user_id_key',
+    );
+    expect(strategy.indexName('invitation', ['created_by'])).toBe(
+      'invitation_created_by_idx',
+    );
+  });
 });

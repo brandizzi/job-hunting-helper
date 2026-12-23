@@ -1,18 +1,18 @@
-import { DataSource } from 'typeorm';
-import { databaseOptions } from '../src/database/database-options.ts';
-import { startTestDatabase, type TestDatabase } from './test-database.ts';
+import type { DataSource } from 'typeorm';
+import {
+  startMigratedDatabase,
+  type MigratedDatabase,
+} from './test-database.ts';
 
 const UNIQUE_VIOLATION = { driverError: { code: '23505' } };
 
 describe('accounts schema', () => {
-  let database: TestDatabase | undefined;
+  let database: MigratedDatabase | undefined;
   let dataSource: DataSource;
 
   beforeAll(async () => {
-    database = await startTestDatabase();
-    dataSource = new DataSource(databaseOptions(database.url));
-    await dataSource.initialize();
-    await dataSource.runMigrations();
+    database = await startMigratedDatabase();
+    dataSource = database.dataSource;
   });
 
   beforeEach(async () => {
@@ -20,18 +20,8 @@ describe('accounts schema', () => {
   });
 
   afterAll(async () => {
-    // Leaves a database from TEST_DATABASE_URL as empty as it was.
-    if (dataSource?.isInitialized) {
-      while (await hasMigrations()) await dataSource.undoLastMigration();
-      await dataSource.destroy();
-    }
     await database?.stop();
   });
-
-  async function hasMigrations(): Promise<boolean> {
-    const rows = await dataSource.query('SELECT 1 FROM migrations LIMIT 1');
-    return rows.length > 0;
-  }
 
   async function createUser(email: string): Promise<string> {
     const [user] = await dataSource.query(
