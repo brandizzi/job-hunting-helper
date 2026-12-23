@@ -38,6 +38,7 @@ empty database that can be thrown away.
 
 - [Product requirements](docs/PRD.md)
 - [Technical requirements](docs/TRD.md)
+- [Database schema](docs/database.md)
 - [Architectural decision records](docs/ADR/)
 - [Contributing](CONTRIBUTING.md)
 
