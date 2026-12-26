@@ -10,6 +10,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 class FakeRepository {
   readonly saved: Invitation[] = [];
 
+  readonly manager = {
+    transaction: <T>(
+      work: (manager: { getRepository: () => FakeRepository }) => Promise<T>,
+    ) => work({ getRepository: () => this }),
+  };
+
   create(values: Partial<Invitation>): Invitation {
     return { usedAt: null, ...values } as Invitation;
   }
@@ -18,6 +24,9 @@ class FakeRepository {
     this.saved.push(invitation);
     return invitation;
   }
+
+  /** Replacing invitations is tested with PostgreSQL. */
+  async delete(): Promise<void> {}
 
   async findOneBy({ tokenHash }: { tokenHash: string }) {
     return this.saved.find((i) => i.tokenHash === tokenHash) ?? null;

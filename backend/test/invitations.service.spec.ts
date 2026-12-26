@@ -36,8 +36,11 @@ describe('InvitationsService with PostgreSQL', () => {
     await database?.stop();
   });
 
-  async function createInvitation(createdById: string | null) {
-    const { invitation, token } = await service.create({ createdById });
+  async function createInvitation(createdById: string | null, email?: string) {
+    const { invitation, token } = await service.create({
+      createdById,
+      email,
+    });
     return { id: invitation.id, token };
   }
 
@@ -82,5 +85,60 @@ describe('InvitationsService with PostgreSQL', () => {
 
     await expect(service.revoke(jane, id)).rejects.toThrow(NotFoundError);
     await expect(invitations.existsBy({ id })).resolves.toBe(true);
+  });
+
+  describe('when the email was already invited', () => {
+    async function isValid({ token }: { token: string }): Promise<boolean> {
+      return service.check(token).then(
+        () => true,
+        () => false,
+      );
+    }
+
+    it("replaces the user's earlier invitation, ignoring case", async () => {
+      const earlier = await createInvitation(jane, 'ann@example.com');
+      const later = await createInvitation(jane, 'Ann@Example.com');
+
+      expect(await isValid(earlier)).toBe(false);
+      expect(await isValid(later)).toBe(true);
+      const pending = await service.listPending(jane);
+      expect(pending.map(({ id }) => id)).toEqual([later.id]);
+    });
+
+    it("replaces the operator's earlier invitation", async () => {
+      const earlier = await createInvitation(null, 'ann@example.com');
+      const later = await createInvitation(null, 'ann@example.com');
+
+      expect(await isValid(earlier)).toBe(false);
+      expect(await isValid(later)).toBe(true);
+    });
+
+    it('keeps the invitations of other users and of the operator', async () => {
+      const fromBob = await createInvitation(bob, 'ann@example.com');
+      const fromOperator = await createInvitation(null, 'ann@example.com');
+      await createInvitation(jane, 'ann@example.com');
+
+      expect(await isValid(fromBob)).toBe(true);
+      expect(await isValid(fromOperator)).toBe(true);
+    });
+
+    it('keeps invitations with another email or none', async () => {
+      // "_" is a wildcard in some SQL comparisons, and must not be one here.
+      const similar = await createInvitation(jane, 'annXlee@example.com');
+      const withoutEmail = await createInvitation(jane);
+      await createInvitation(jane, 'ann_lee@example.com');
+      await createInvitation(jane);
+
+      expect(await isValid(similar)).toBe(true);
+      expect(await isValid(withoutEmail)).toBe(true);
+    });
+
+    it('keeps used invitations', async () => {
+      const { id } = await createInvitation(jane, 'ann@example.com');
+      await invitations.update(id, { usedAt: new Date() });
+      await createInvitation(jane, 'ann@example.com');
+
+      await expect(invitations.existsBy({ id })).resolves.toBe(true);
+    });
   });
 });

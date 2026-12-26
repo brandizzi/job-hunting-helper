@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Version** | 0.9 |
-| **Date** | 2026-12-21 |
+| **Version** | 0.10 |
+| **Date** | 2026-12-26 |
 | **Scope** | MVP (Phase 1): authentication, applicant profile, manual application tracking |
 
 ### Changelog
@@ -20,6 +20,7 @@
 | 0.7 | No recruiter roles on applications; linking recruiter records to a person entity deferred to a later phase. No open questions left. |
 | 0.8 | Skills are private to each applicant; a global list of skills feeds autocomplete. |
 | 0.9 | Password reset by email moved out of the first release. |
+| 0.10 | A new invitation to the same email replaces the user's earlier one. |
 
 ### Related documents
 
@@ -190,6 +191,9 @@ invitation.
   - Single use: once an account is created from it, it cannot be used again.
   - Expires 7 days after creation.
   - If an email was given, the account must be created with that email.
+  - A new invitation to the same email (case-insensitive) replaces the unused
+    ones that the same user created for it, whose links stop working.
+    Invitations from other users are not affected.
   - The user who created it can see their pending invitations and revoke
     them.
   - The link carries a random, unguessable token; only a hash of the token

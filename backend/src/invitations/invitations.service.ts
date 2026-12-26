@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, MoreThan, Repository } from 'typeorm';
+import { IsNull, MoreThan, Raw, Repository } from 'typeorm';
 import { NotFoundError } from '../common/errors.ts';
 import { generateToken, hashToken } from '../common/tokens.ts';
 import { Invitation } from './invitation.entity.ts';
@@ -29,20 +29,34 @@ export class InvitationsService {
     private readonly invitations: Repository<Invitation>,
   ) {}
 
-  async create({
-    createdById,
-    email,
-  }: NewInvitation): Promise<CreatedInvitation> {
+  /**
+   * Creates an invitation. One with an email replaces the earlier unused
+   * invitations that the same user sent to that email.
+   */
+  create(values: NewInvitation): Promise<CreatedInvitation> {
+    const { createdById } = values;
+    const email = values.email?.trim() || null;
     const token = generateToken();
-    const invitation = await this.invitations.save(
-      this.invitations.create({
-        createdById,
-        email: email?.trim() || null,
-        tokenHash: hashToken(token),
-        expiresAt: new Date(Date.now() + VALIDITY_MS),
-      }),
-    );
-    return { invitation, token };
+
+    return this.invitations.manager.transaction(async (manager) => {
+      const invitations = manager.getRepository(Invitation);
+      if (email !== null) {
+        await invitations.delete({
+          createdById: createdById ?? IsNull(),
+          email: Raw((column) => `lower(${column}) = lower(:email)`, { email }),
+          usedAt: IsNull(),
+        });
+      }
+      const invitation = await invitations.save(
+        invitations.create({
+          createdById,
+          email,
+          tokenHash: hashToken(token),
+          expiresAt: new Date(Date.now() + VALIDITY_MS),
+        }),
+      );
+      return { invitation, token };
+    });
   }
 
   /** Finds the invitation of a link, if an account can be created from it. */

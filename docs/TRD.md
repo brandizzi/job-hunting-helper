@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Version** | 0.7 |
 | **Date** | 2026-12-21 |
-| **Scope** | MVP (Phase 1), as defined in the [PRD](PRD.md) version 0.9 |
+| **Scope** | MVP (Phase 1), as defined in the [PRD](PRD.md) version 0.10 |
 
 ### Changelog
 
