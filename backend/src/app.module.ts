@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { type Environment, validateEnvironment } from './config/environment.ts';
 import { databaseOptions } from './database/database-options.ts';
 import { HealthModule } from './health/health.module.ts';
+import { InvitationsModule } from './invitations/invitations.module.ts';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { HealthModule } from './health/health.module.ts';
         databaseOptions(config.get('DATABASE_URL', { infer: true })),
     }),
     HealthModule,
+    InvitationsModule,
   ],
 })
 export class AppModule {}
