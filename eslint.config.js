@@ -5,10 +5,23 @@ import tseslint from 'typescript-eslint';
 
 const frontend = ['frontend/**/*.{js,mjs,ts,tsx}'];
 
+const logical = 'LogicalExpression[operator=/^(&&|[|][|])$/]';
+const noLongConditions = {
+  selector: `:matches(ReturnStatement, IfStatement, ArrowFunctionExpression) > ${logical} > ${logical}`,
+  message:
+    'Move three or more conditions to a function with one if per condition.',
+};
+
 export default defineConfig([
   globalIgnores(['**/dist', '**/.next', '**/coverage', '**/next-env.d.ts']),
   eslint.configs.recommended,
   tseslint.configs.recommended,
+  {
+    rules: {
+      curly: ['error', 'all'],
+      'no-restricted-syntax': ['error', noLongConditions],
+    },
+  },
   {
     files: frontend,
     extends: [nextVitals],
@@ -20,6 +33,8 @@ export default defineConfig([
       // Components are functions, never classes (TRD 6.1).
       'no-restricted-syntax': [
         'error',
+        // Repeated because this setting replaces the general one.
+        noLongConditions,
         {
           selector:
             ':matches(ClassDeclaration, ClassExpression):matches([superClass.name=/^(Pure)?Component$/], [superClass.property.name=/^(Pure)?Component$/])',

@@ -9,6 +9,8 @@ export class ApiError extends Error {
 /** Reads from the backend. Only the query hooks in this folder call it. */
 export async function apiGet<T>(path: string): Promise<T> {
   const response = await fetch(`/api${path}`);
-  if (!response.ok) throw new ApiError(response.status);
+  if (!response.ok) {
+    throw new ApiError(response.status);
+  }
   return (await response.json()) as T;
 }

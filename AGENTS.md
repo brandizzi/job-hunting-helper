@@ -43,6 +43,17 @@ npm run test:integration   # needs Docker, or TEST_DATABASE_URL
 
 `npm run format` fixes formatting. The README explains how to run the app.
 
+## Code style
+
+ESLint checks these rules, except where noted.
+
+- Always use braces, with the body on its own line, even when an `if` or a
+  loop has only one statement.
+- Do not chain three or more conditions with `&&` or `||` in an `if` or a
+  `return`. Move them to a named function with one `if (...) { return false; }`
+  per condition and `return true` at the end. Put the function in its own file
+  with its own unit tests (not checked by ESLint).
+
 ## Backend rules
 
 - Use TypeORM's **Data Mapper** pattern: entities never extend `BaseEntity`,
