@@ -133,6 +133,27 @@ describe('InvitationsService with PostgreSQL', () => {
       expect(await isValid(withoutEmail)).toBe(true);
     });
 
+    it('keeps the earlier invitation if the new one cannot be saved', async () => {
+      const { dataSource } = database!;
+      const earlier = await createInvitation(jane, 'ann@example.com');
+      // Makes only the insertion fail, after the earlier one was deleted.
+      await dataSource.query(
+        `ALTER TABLE invitation
+         ADD CONSTRAINT refuse_new CHECK (email <> 'ANN@example.com')`,
+      );
+      try {
+        await expect(createInvitation(jane, 'ANN@example.com')).rejects.toThrow(
+          'refuse_new',
+        );
+      } finally {
+        await dataSource.query(
+          'ALTER TABLE invitation DROP CONSTRAINT refuse_new',
+        );
+      }
+
+      expect(await isValid(earlier)).toBe(true);
+    });
+
     it('keeps used invitations', async () => {
       const { id } = await createInvitation(jane, 'ann@example.com');
       await invitations.update(id, { usedAt: new Date() });
