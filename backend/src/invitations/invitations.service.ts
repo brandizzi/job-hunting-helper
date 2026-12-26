@@ -33,30 +33,20 @@ export class InvitationsService {
    * Creates an invitation. One with an email replaces the earlier unused
    * invitations that the same user sent to that email.
    */
-  create(values: NewInvitation): Promise<CreatedInvitation> {
-    const { createdById } = values;
-    const email = values.email?.trim() || null;
+  async create(values: NewInvitation): Promise<CreatedInvitation> {
     const token = generateToken();
-
-    return this.invitations.manager.transaction(async (manager) => {
-      const invitations = manager.getRepository(Invitation);
-      if (email !== null) {
-        await invitations.delete({
-          createdById: createdById ?? IsNull(),
-          email: Raw((column) => `lower(${column}) = lower(:email)`, { email }),
-          usedAt: IsNull(),
-        });
-      }
-      const invitation = await invitations.save(
-        invitations.create({
-          createdById,
-          email,
+    const invitation = await this.invitations.manager.transaction((manager) =>
+      createInvitationAndReplaceEarlierIfExists(
+        manager.getRepository(Invitation),
+        {
+          createdById: values.createdById,
+          email: values.email?.trim() || null,
           tokenHash: hashToken(token),
           expiresAt: new Date(Date.now() + VALIDITY_MS),
-        }),
-      );
-      return { invitation, token };
-    });
+        },
+      ),
+    );
+    return { invitation, token };
   }
 
   /** Finds the invitation of a link, if an account can be created from it. */
@@ -93,4 +83,24 @@ export class InvitationsService {
       throw new NotFoundError();
     }
   }
+}
+
+/**
+ * Saves an invitation in place of the user's unused ones to the same email.
+ * It is outside the class so that it can only use the repository it is given,
+ * which belongs to the transaction.
+ */
+async function createInvitationAndReplaceEarlierIfExists(
+  invitations: Repository<Invitation>,
+  values: Pick<Invitation, 'createdById' | 'email' | 'tokenHash' | 'expiresAt'>,
+): Promise<Invitation> {
+  const { createdById, email } = values;
+  if (email !== null) {
+    await invitations.delete({
+      createdById: createdById ?? IsNull(),
+      email: Raw((column) => `lower(${column}) = lower(:email)`, { email }),
+      usedAt: IsNull(),
+    });
+  }
+  return invitations.save(invitations.create(values));
 }
