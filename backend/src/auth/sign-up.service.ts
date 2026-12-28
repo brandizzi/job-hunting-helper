@@ -35,17 +35,31 @@ export class SignUpService {
     // Hashing is slow on purpose, so it happens before the transaction.
     const passwordHash = await hashPassword(password);
 
-    return this.users.manager.transaction(async (manager) => {
-      await useInvitation(manager, invitation.id);
-      const user = await createUser(manager, trimmedEmail, passwordHash);
-      await createApplicant(manager, user);
-      return user;
-    });
+    return this.users.manager.transaction((manager) =>
+      useInvitationAndCreateAccount(
+        manager,
+        invitation.id,
+        trimmedEmail,
+        passwordHash,
+      ),
+    );
   }
 }
 
 // These functions are outside the class so that they can only use the manager
 // they are given, which belongs to the transaction.
+
+async function useInvitationAndCreateAccount(
+  manager: EntityManager,
+  invitationId: string,
+  email: string,
+  passwordHash: string,
+): Promise<User> {
+  await useInvitation(manager, invitationId);
+  const user = await createUser(manager, email, passwordHash);
+  await createApplicant(manager, user);
+  return user;
+}
 
 /** Fails if someone else used or revoked the invitation in the meantime. */
 async function useInvitation(
