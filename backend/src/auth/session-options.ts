@@ -2,6 +2,8 @@ import type { SessionOptions, Store } from 'express-session';
 import type { Environment } from '../config/environment.ts';
 import type { SessionContent } from './session.entity.ts';
 
+export const SESSION_COOKIE = 'session';
+
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
 declare module 'express-session' {
@@ -17,7 +19,7 @@ export function sessionOptions(
 ): SessionOptions {
   return {
     store,
-    name: 'session',
+    name: SESSION_COOKIE,
     secret: SESSION_SECRET,
     // Nothing is stored for visitors who do not log in.
     saveUninitialized: false,
