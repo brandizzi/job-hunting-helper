@@ -7,8 +7,11 @@ import {
   IsUrl,
   Max,
   Min,
+  MinLength,
+  ValidateBy,
   validateSync,
 } from 'class-validator';
+import { isAppUrl } from './is-app-url.ts';
 
 export class Environment {
   @IsUrl({ protocols: ['postgres', 'postgresql'], require_tld: false })
@@ -18,6 +21,22 @@ export class Environment {
   @Min(1)
   @Max(65535)
   PORT: number = 3001;
+
+  /** The address users open, such as https://jobs.example.com. */
+  @ValidateBy({
+    name: 'isAppUrl',
+    validator: {
+      validate: isAppUrl,
+      defaultMessage: () =>
+        'APP_URL must be an address without a path, using https except on localhost',
+    },
+  })
+  APP_URL!: string;
+
+  /** Signs the session cookies. */
+  @IsString()
+  @MinLength(32)
+  SESSION_SECRET!: string;
 
   /** No proxy is trusted unless this is set. */
   @IsOptional()

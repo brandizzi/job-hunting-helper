@@ -24,6 +24,7 @@ export async function startTestDatabase(): Promise<TestDatabase> {
 }
 
 export interface MigratedDatabase {
+  url: string;
   dataSource: DataSource;
   stop(): Promise<void>;
 }
@@ -35,6 +36,7 @@ export async function startMigratedDatabase(): Promise<MigratedDatabase> {
   await dataSource.initialize();
   await dataSource.runMigrations();
   return {
+    url: database.url,
     dataSource,
     stop: async () => {
       // Leaves a database from TEST_DATABASE_URL as empty as it was.

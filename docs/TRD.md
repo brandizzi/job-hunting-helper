@@ -239,7 +239,8 @@ check the PRD's 500 ms target. If search misses it, a trigram index
 - Server-side sessions stored in PostgreSQL, using `express-session` with
   `connect-pg-simple`. No JWTs: sessions must be revocable.
 - The cookie holds only a random identifier and is `HttpOnly`, `Secure` and
-  `SameSite=Strict`. `Secure` is turned off only for local development.
+  `SameSite=Strict`. `Secure` is turned off only for local development: the app
+  does not start with an `APP_URL` that uses HTTP, except on localhost.
 - Sessions expire after 30 days of inactivity.
 - The identifier is regenerated on login. Changing or resetting a password
   deletes all the user's sessions; after a change, the current browser gets
@@ -261,8 +262,9 @@ check the PRD's 500 ms target. If search misses it, a trigram index
   email exists.
 - Which proxy Express trusts for the client's address is configurable, and
   none is trusted by default; otherwise the per-IP limits could be bypassed.
-  Behind a proxy it must be set, or all users would share one address and its
-  delays.
+  Behind a proxy it must be set. Otherwise, all users would share one address
+  and its delays, and no session cookie would be sent, because the app could
+  not tell that the connection uses HTTPS.
 
 **Progressive delays.** After some free failures, each further one doubles
 the wait before the next attempt. Wrong current passwords, when changing a
