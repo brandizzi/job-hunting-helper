@@ -326,6 +326,9 @@ no inviting user and prints its link:
 node backend/dist/cli.js create-invitation
 ```
 
+With `--email`, the account must be created with that email. The link is the
+only text on the standard output, so scripts can read it.
+
 The first user then signs up through the normal screen. This avoids a second
 account-creation path and never handles a password on the command line. It
 requires `invitation.created_by` to be nullable.

@@ -21,6 +21,16 @@ npm run dev
 Then open http://localhost:3000. The API runs on port 3001, and is also
 available at http://localhost:3000/api.
 
+Accounts are created only from invitations. This prints the link of one, for
+the first user:
+
+```
+npm run cli -w backend -- create-invitation
+```
+
+Add `--email someone@example.com` to accept only that email. In the Docker
+image, the command is `node backend/dist/cli.js create-invitation`.
+
 | Command | Purpose |
 |---|---|
 | `npm test` | Unit tests, backend and frontend |
