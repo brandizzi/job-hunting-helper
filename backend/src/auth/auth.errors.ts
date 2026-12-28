@@ -20,3 +20,12 @@ export class InvalidCredentialsError extends AppError {
     super('Wrong email or password');
   }
 }
+
+/** Too many failed logins: the next attempt has to wait. */
+export class TooManyAttemptsError extends AppError {
+  readonly code = 'too_many_attempts';
+
+  constructor(readonly secondsToWait: number) {
+    super(`Too many failed attempts. Try again in ${secondsToWait} seconds`);
+  }
+}

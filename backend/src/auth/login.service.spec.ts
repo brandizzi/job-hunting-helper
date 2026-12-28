@@ -1,7 +1,11 @@
 import type { Repository } from 'typeorm';
 import { hashPassword } from '../common/passwords.ts';
 import type { User } from '../users/user.entity.ts';
-import { InvalidCredentialsError } from './auth.errors.ts';
+import {
+  InvalidCredentialsError,
+  TooManyAttemptsError,
+} from './auth.errors.ts';
+import { LoginDelaysService } from './login-delays.service.ts';
 import { LoginService } from './login.service.ts';
 
 describe('LoginService', () => {
@@ -17,20 +21,39 @@ describe('LoginService', () => {
   /** Finding users by email is tested with PostgreSQL. */
   function serviceFinding(user: User | null): LoginService {
     const users = { findOneBy: async () => user };
-    return new LoginService(users as unknown as Repository<User>);
+    return new LoginService(
+      users as unknown as Repository<User>,
+      new LoginDelaysService(),
+    );
+  }
+
+  function login(service: LoginService, password: string, email = ann.email) {
+    return service.login({ email, password, address: '192.0.2.1' });
   }
 
   it('returns the user when the password is right', async () => {
     const service = serviceFinding(ann);
-    await expect(service.verify(ann.email, 'correct horse')).resolves.toBe(ann);
+    await expect(login(service, 'correct horse')).resolves.toBe(ann);
   });
 
   it('gives the same error for a wrong password and an unknown email', async () => {
     for (const service of [serviceFinding(ann), serviceFinding(null)]) {
-      await expect(service.verify(ann.email, 'wrong horse')).rejects.toThrow(
+      await expect(login(service, 'wrong horse')).rejects.toThrow(
         InvalidCredentialsError,
       );
     }
+  });
+
+  it('refuses the right password after too many failures', async () => {
+    const service = serviceFinding(ann);
+    for (let i = 0; i < 4; i += 1) {
+      await expect(login(service, 'wrong horse')).rejects.toThrow(
+        InvalidCredentialsError,
+      );
+    }
+    await expect(login(service, 'correct horse')).rejects.toThrow(
+      TooManyAttemptsError,
+    );
   });
 
   it('takes similar time for a wrong password and an unknown email', async () => {
@@ -38,7 +61,10 @@ describe('LoginService', () => {
       const times: number[] = [];
       for (let i = 0; i < 7; i += 1) {
         const start = performance.now();
-        await service.verify(ann.email, 'wrong horse').catch(() => {});
+        // A different email each time, so that no attempt has to wait.
+        await login(service, 'wrong horse', `user${i}@example.com`).catch(
+          () => {},
+        );
         times.push(performance.now() - start);
       }
       return times.sort((a, b) => a - b)[3]!;

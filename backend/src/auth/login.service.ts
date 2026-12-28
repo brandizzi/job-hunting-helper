@@ -6,6 +6,14 @@ import { hashPassword, verifyPassword } from '../common/passwords.ts';
 import { generateToken } from '../common/tokens.ts';
 import { User } from '../users/user.entity.ts';
 import { InvalidCredentialsError } from './auth.errors.ts';
+import {
+  LoginDelaysService,
+  type LoginSource,
+} from './login-delays.service.ts';
+
+export interface Login extends LoginSource {
+  password: string;
+}
 
 @Injectable()
 export class LoginService {
@@ -15,10 +23,20 @@ export class LoginService {
   constructor(
     @InjectRepository(User)
     private readonly users: Repository<User>,
+    private readonly delays: LoginDelaysService,
   ) {}
 
-  /** Finds the user with this email and password. */
-  async verify(email: string, password: string): Promise<User> {
+  /**
+   * Finds the user with this email and password. After several failures, the
+   * next attempts have to wait.
+   */
+  login({ email, password, address }: Login): Promise<User> {
+    return this.delays.run({ email, address }, () =>
+      this.verify(email, password),
+    );
+  }
+
+  private async verify(email: string, password: string): Promise<User> {
     const user = await this.users.findOneBy({
       email: equalsIgnoringCase(email.trim()),
     });

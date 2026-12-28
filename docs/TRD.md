@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Version** | 0.7 |
-| **Date** | 2026-12-21 |
+| **Version** | 0.8 |
+| **Date** | 2026-12-28 |
 | **Scope** | MVP (Phase 1), as defined in the [PRD](PRD.md) version 0.10 |
 
 ### Changelog
@@ -18,6 +18,7 @@
 | 0.5 | Project license: AGPL 3 or later, with a source code link in the UI. |
 | 0.6 | Configuration variables updated to match the project skeleton. |
 | 0.7 | TanStack Query and React's own state replace Redux and RTK Query. |
+| 0.8 | Failed logins are slowed down with progressive delays. |
 
 ### How to read this document
 
@@ -252,13 +253,38 @@ check the PRD's 500 ms target. If search misses it, a trigram index
   is stored. Reset tokens expire after 1 hour.
 - Tokens are placed in the URL **fragment** (`/signup#token=…`), which
   browsers do not send to servers, so they stay out of access logs.
-- Login is limited per account and per IP address, and reset requests per IP
-  address. Counters are kept in memory, which is enough for one API container
-  but resets on restart.
+- Failed logins are slowed down with progressive delays, counted per account
+  and per IP address (see below). Reset requests are limited per IP address.
+  Counters are kept in memory, which is enough for one API container but
+  resets on restart.
 - Login takes similar time and gives the same error whether or not the
   email exists.
 - Which proxy Express trusts for the client's address is configurable, and
   none is trusted by default; otherwise the per-IP limits could be bypassed.
+  Behind a proxy it must be set, or all users would share one address and its
+  delays.
+
+**Progressive delays.** After some free failures, each further one doubles
+the wait before the next attempt:
+
+| | Per account | Per IP address |
+|---|---|---|
+| Free failures | 3 | 20, since people can share an address |
+| Waits | 1 s, 2 s, 4 s and so on, up to 5 minutes | The same |
+| Forgotten after | 1 hour without failures | The same |
+
+- An attempt during the wait is refused at once, even with the right password,
+  with the error `too_many_attempts` and the seconds left. It is not counted,
+  so it does not make the wait longer.
+- Attempts are counted before the password is verified, and taken back if it
+  is right, so that simultaneous attempts are delayed too.
+- A login clears the account's failures but not the address's earlier ones;
+  otherwise attackers could erase them by logging in to their own account.
+- Unknown emails are counted like registered ones, so the delays do not reveal
+  which exist.
+- IPv6 addresses are grouped by their first 64 bits.
+- Someone who fails on purpose can make the account's owner wait, but never
+  more than 5 minutes at a time. Open sessions are not affected.
 
 ### 5.3 Authorization and request forgery
 
