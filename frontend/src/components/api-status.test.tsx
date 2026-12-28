@@ -1,18 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import { fakeResponse, mockFetch } from '@/test-utils';
 import { ApiStatus } from './api-status';
 
-const fetchMock = jest.fn();
-const originalFetch = globalThis.fetch;
-
-beforeEach(() => {
-  fetchMock.mockReset();
-  globalThis.fetch = fetchMock;
-});
-
-afterEach(() => {
-  globalThis.fetch = originalFetch;
-});
+const fetchMock = mockFetch();
 
 function renderStatus() {
   const client = new QueryClient({
@@ -32,17 +23,14 @@ it('shows that it is connecting', () => {
 });
 
 it('shows that the server is running', async () => {
-  fetchMock.mockResolvedValue({
-    ok: true,
-    json: async () => ({ status: 'ok' }),
-  });
+  fetchMock.mockResolvedValue(fakeResponse({ body: { status: 'ok' } }));
   renderStatus();
   expect(await screen.findByRole('alert')).toHaveTextContent('is running');
-  expect(fetchMock).toHaveBeenCalledWith('/api/health');
+  expect(fetchMock).toHaveBeenCalledWith('/api/health', { method: 'GET' });
 });
 
 it('shows that the server is not available', async () => {
-  fetchMock.mockResolvedValue({ ok: false, status: 503 });
+  fetchMock.mockResolvedValue(fakeResponse({ status: 503 }));
   renderStatus();
   expect(await screen.findByRole('alert')).toHaveTextContent('not available');
 });

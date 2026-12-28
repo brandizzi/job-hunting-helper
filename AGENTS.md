@@ -41,6 +41,10 @@ npm test
 npm run test:integration   # needs Docker, or TEST_DATABASE_URL
 ```
 
+After changing an endpoint or a DTO, run `npm run generate:api`. It updates
+`frontend/src/api/schema.d.ts`, which is never edited by hand; CI fails if it
+is out of date.
+
 `npm run format` fixes formatting. The README explains how to run the app.
 
 ## Code style
@@ -74,8 +78,9 @@ ESLint checks these rules, except where noted.
 ## Frontend rules
 
 - Write components as **functions with hooks**, never as classes.
-- Call the API only through the TanStack Query hooks in `src/api`. Keep other
-  state in `useState`, without a global state library. Fetch private data in the
+- Call the API only through the TanStack Query hooks in `src/api`, using the
+  generated types, such as `Schemas['UserDto']`. Keep other state in
+  `useState`, without a global state library. Fetch private data in the
   browser, not while Next.js renders on the server.
 - Next.js only serves the UI: no database access, API routes or server
   actions.

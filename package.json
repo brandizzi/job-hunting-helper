@@ -16,6 +16,7 @@
     "build": "npm run build --workspaces",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
+    "generate:api": "npm run build -w backend && node backend/dist/openapi.js | openapi-typescript -o frontend/src/api/schema.d.ts && prettier --write frontend/src/api/schema.d.ts",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm test --workspaces",
     "test:integration": "npm run test:integration -w backend"
@@ -25,8 +26,14 @@
     "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.3",
     "typescript": "6.0",
     "typescript-eslint": "^8.77.0"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

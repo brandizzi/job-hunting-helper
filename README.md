@@ -39,6 +39,7 @@ image, the command is `node backend/dist/cli.js create-invitation`.
 | `npm run format` | Format the code |
 | `npm run typecheck` | Type checking |
 | `npm run build` | Production build |
+| `npm run generate:api` | Update the frontend's API types after changing an endpoint or DTO |
 | `docker build -t job-hunting-helper .` | Build the image |
 
 To run the integration tests without Docker, set `TEST_DATABASE_URL` to an
