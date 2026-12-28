@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, MoreThan, Raw, Repository } from 'typeorm';
+import { IsNull, MoreThan, Repository } from 'typeorm';
+import { equalsIgnoringCase } from '../common/equals-ignoring-case.ts';
 import { NotFoundError } from '../common/errors.ts';
 import { generateToken, hashToken } from '../common/tokens.ts';
 import { Invitation } from './invitation.entity.ts';
@@ -98,7 +99,7 @@ async function createInvitationAndReplaceEarlierIfExists(
   if (email !== null) {
     await invitations.delete({
       createdById: createdById ?? IsNull(),
-      email: Raw((column) => `lower(${column}) = lower(:email)`, { email }),
+      email: equalsIgnoringCase(email),
       usedAt: IsNull(),
     });
   }

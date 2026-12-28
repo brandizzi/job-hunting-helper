@@ -11,3 +11,12 @@ export class EmailNotAcceptedError extends AppError {
     super("An account can't be created with this email");
   }
 }
+
+/** The same whether the email is unknown or the password is wrong. */
+export class InvalidCredentialsError extends AppError {
+  readonly code = 'invalid_credentials';
+
+  constructor() {
+    super('Wrong email or password');
+  }
+}
