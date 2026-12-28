@@ -1,12 +1,10 @@
-import request from 'supertest';
+import type { Response } from 'supertest';
 import { DataSource } from 'typeorm';
-import { InvitationsService } from '../src/invitations/invitations.service.ts';
-import { APP_URL, startTestApp, type TestApp } from './test-app.ts';
+import * as api from './api-client.ts';
+import { type Browser, PASSWORD } from './api-client.ts';
+import { startTestApp, type TestApp } from './test-app.ts';
 
-const PASSWORD = 'correct horse';
 const NEW_PASSWORD = 'battery staple';
-
-type Browser = ReturnType<typeof request.agent>;
 
 describe('/api/auth', () => {
   let testApp: TestApp | undefined;
@@ -25,33 +23,14 @@ describe('/api/auth', () => {
     await testApp?.stop();
   });
 
-  /** Keeps its cookies between requests. */
-  function newBrowser(): Browser {
-    return request.agent(testApp!.app.getHttpServer());
-  }
-
-  function post(browser: Browser, path: string, body: object = {}) {
-    return browser.post(`/api/auth/${path}`).set('Origin', APP_URL).send(body);
-  }
-
-  async function invite(email?: string): Promise<string> {
-    const invitations = testApp!.app.get(InvitationsService);
-    const { token } = await invitations.create({ createdById: null, email });
-    return token;
-  }
-
-  /** Signs up, and returns the browser that is logged in. */
-  async function signUp(email: string): Promise<Browser> {
-    const browser = newBrowser();
-    const token = await invite();
-    await post(browser, 'signup', { token, email, password: PASSWORD }).expect(
-      201,
-    );
-    return browser;
-  }
+  const newBrowser = () => api.newBrowser(testApp!);
+  const invite = (email?: string) => api.invite(testApp!, email);
+  const signUp = (email: string) => api.signUp(testApp!, email);
+  const post = (browser: Browser, path: string, body?: object) =>
+    api.post(browser, `/api/auth/${path}`, body);
 
   /** The value of the cookie that identifies the session. */
-  function sessionCookie(response: request.Response): string {
+  function sessionCookie(response: Response): string {
     const cookie = response.headers['set-cookie']?.[0] ?? '';
     return cookie.split(';')[0] ?? '';
   }

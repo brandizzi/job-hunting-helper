@@ -60,6 +60,10 @@ ESLint checks these rules, except where noted.
   and all persistence goes through injected repositories.
 - Controllers handle HTTP, services hold business rules, and repositories
   load and save. Controllers return DTOs, never entities.
+- Name input DTOs with the verb first (`CreateInvitationDto`) and output DTOs
+  with the noun first: `InvitationCreatedDto` for the result of an action, or
+  just `InvitationDto` for the record itself. Never use names that differ only
+  in the verb's form, such as `CreatedInvitationDto`.
 - Change the schema only through migrations. Never turn on `synchronize`.
 - List every new entity and migration in
   `backend/src/database/database-options.ts`.
