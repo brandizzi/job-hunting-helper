@@ -18,7 +18,7 @@
 | 0.5 | Project license: AGPL 3 or later, with a source code link in the UI. |
 | 0.6 | Configuration variables updated to match the project skeleton. |
 | 0.7 | TanStack Query and React's own state replace Redux and RTK Query. |
-| 0.8 | Failed logins are slowed down with progressive delays. |
+| 0.8 | Failed logins and password changes are slowed down with progressive delays. |
 
 ### How to read this document
 
@@ -265,7 +265,8 @@ check the PRD's 500 ms target. If search misses it, a trigram index
   delays.
 
 **Progressive delays.** After some free failures, each further one doubles
-the wait before the next attempt:
+the wait before the next attempt. Wrong current passwords, when changing a
+password, count towards the same delays:
 
 | | Per account | Per IP address |
 |---|---|---|
@@ -284,7 +285,8 @@ the wait before the next attempt:
   which exist.
 - IPv6 addresses are grouped by their first 64 bits.
 - Someone who fails on purpose can make the account's owner wait, but never
-  more than 5 minutes at a time. Open sessions are not affected.
+  more than 5 minutes at a time. Open sessions keep working, except for
+  changing the password.
 
 ### 5.3 Authorization and request forgery
 

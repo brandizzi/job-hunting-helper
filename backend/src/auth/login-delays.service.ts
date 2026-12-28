@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { addressGroup } from '../common/address-group.ts';
 import { ProgressiveDelay } from '../common/progressive-delay.ts';
-import {
-  InvalidCredentialsError,
-  TooManyAttemptsError,
-} from './auth.errors.ts';
+import { FailedGuessError, TooManyAttemptsError } from './auth.errors.ts';
 
 export interface LoginSource {
   email: string;
@@ -19,7 +16,10 @@ export class LoginDelaysService {
   /** Several people can share an address, so it has more free failures. */
   private readonly addresses = new ProgressiveDelay(20);
 
-  /** Runs `verify`, unless there is still time to wait. */
+  /**
+   * Runs `verify`, unless there is still time to wait. It must throw a
+   * `FailedGuessError` when the password is wrong.
+   */
   async run<T>(source: LoginSource, verify: () => Promise<T>): Promise<T> {
     // Unknown emails are counted too, so that delays do not reveal them.
     const account = source.email.trim().toLowerCase();
@@ -44,7 +44,7 @@ export class LoginDelaysService {
       this.addresses.undoFailure(address);
       return result;
     } catch (error) {
-      if (!(error instanceof InvalidCredentialsError)) {
+      if (!(error instanceof FailedGuessError)) {
         // Not a wrong guess, but a problem such as a lost connection.
         this.accounts.undoFailure(account);
         this.addresses.undoFailure(address);

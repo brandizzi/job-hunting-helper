@@ -1,5 +1,11 @@
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
+/** What the app keeps in a session. */
+export interface SessionContent {
+  /** Missing when nobody is logged in. */
+  userId?: string;
+}
+
 /**
  * A login session. `connect-pg-simple` creates, updates and expires these
  * rows, and chooses the column names. The app uses this entity only to delete
@@ -10,9 +16,9 @@ export class Session {
   @PrimaryColumn('text')
   sid!: string;
 
-  /** The session data written by `express-session`. */
+  /** Written by `express-session`, which adds its own data about the cookie. */
   @Column('json')
-  sess!: Record<string, unknown>;
+  sess!: SessionContent;
 
   @Index()
   @Column('timestamptz')

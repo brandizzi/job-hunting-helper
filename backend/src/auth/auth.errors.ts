@@ -12,8 +12,11 @@ export class EmailNotAcceptedError extends AppError {
   }
 }
 
+/** A wrong password, which counts towards the delays of TRD 5.2. */
+export abstract class FailedGuessError extends AppError {}
+
 /** The same whether the email is unknown or the password is wrong. */
-export class InvalidCredentialsError extends AppError {
+export class InvalidCredentialsError extends FailedGuessError {
   readonly code = 'invalid_credentials';
 
   constructor() {
@@ -21,7 +24,16 @@ export class InvalidCredentialsError extends AppError {
   }
 }
 
-/** Too many failed logins: the next attempt has to wait. */
+/** The current password given to change it is wrong. */
+export class WrongPasswordError extends FailedGuessError {
+  readonly code = 'wrong_password';
+
+  constructor() {
+    super('Wrong password');
+  }
+}
+
+/** Too many wrong passwords: the next attempt has to wait. */
 export class TooManyAttemptsError extends AppError {
   readonly code = 'too_many_attempts';
 
