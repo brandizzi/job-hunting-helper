@@ -9,6 +9,7 @@ import { useSignUp } from '@/api/current-user';
 import { errorMessage } from '@/api/error-message';
 import { EMAIL_RULES } from '@/email-rules';
 import { MIN_PASSWORD_LENGTH, PASSWORD_RULES } from '@/password-rules';
+import { PasswordField } from './password-field';
 import { showFieldErrors } from './show-field-errors';
 import { TextField } from './text-field';
 
@@ -53,10 +54,9 @@ export function SignUpForm({ token, invitedEmail }: SignUpFormProps) {
         error={errors.email?.message}
         {...register('email', EMAIL_RULES)}
       />
-      <TextField
+      <PasswordField
         id="password"
         label="Password"
-        type="password"
         autoComplete="new-password"
         help={`At least ${MIN_PASSWORD_LENGTH} characters`}
         error={errors.password?.message}

@@ -10,6 +10,7 @@ import { errorMessage } from '@/api/error-message';
 import { EMAIL_RULES } from '@/email-rules';
 import { useCountdown } from '@/hooks/use-countdown';
 import { PASSWORD_RULES } from '@/password-rules';
+import { PasswordField } from './password-field';
 import { showFieldErrors } from './show-field-errors';
 import { TextField } from './text-field';
 
@@ -47,10 +48,9 @@ export function LoginForm() {
         error={errors.email?.message}
         {...register('email', EMAIL_RULES)}
       />
-      <TextField
+      <PasswordField
         id="password"
         label="Password"
-        type="password"
         autoComplete="current-password"
         error={errors.password?.message}
         {...register('password', PASSWORD_RULES)}

@@ -82,8 +82,9 @@ it('makes the user wait after too many attempts', async () => {
     },
   );
   expect(await screen.findByRole('alert')).toHaveTextContent('Too many');
-  expect(screen.getByRole('button')).toHaveTextContent('Try again in 1 s');
-  expect(screen.getByRole('button')).toBeDisabled();
+  expect(
+    screen.getByRole('button', { name: 'Try again in 1 s' }),
+  ).toBeDisabled();
 
   const button = await screen.findByRole(
     'button',
