@@ -57,6 +57,9 @@ ESLint checks these rules, except where noted.
   `return`. Move them to a named function with one `if (...) { return false; }`
   per condition and `return true` at the end. Put the function in its own file
   with its own unit tests (not checked by ESLint).
+- Do not use a ternary between JSX tags to choose which markup to render. Use
+  an `if` with its own `return` instead. Ternaries are fine for variables,
+  attributes and text.
 
 ## Backend rules
 

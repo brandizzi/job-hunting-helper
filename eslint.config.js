@@ -12,6 +12,13 @@ const noLongConditions = {
     'Move three or more conditions to a function with one if per condition.',
 };
 
+// Only between tags: ternaries are fine for variables, attributes and text.
+const noMarkupTernaries = {
+  selector:
+    ':matches(JSXElement, JSXFragment) > JSXExpressionContainer > ConditionalExpression:matches([consequent.type=/^JSX/], [alternate.type=/^JSX/])',
+  message: 'Choose the markup with an if before the return, not a ternary.',
+};
+
 export default defineConfig([
   globalIgnores(['**/dist', '**/.next', '**/coverage', '**/next-env.d.ts']),
   eslint.configs.recommended,
@@ -35,6 +42,7 @@ export default defineConfig([
         'error',
         // Repeated because this setting replaces the general one.
         noLongConditions,
+        noMarkupTernaries,
         {
           selector:
             ':matches(ClassDeclaration, ClassExpression):matches([superClass.name=/^(Pure)?Component$/], [superClass.property.name=/^(Pure)?Component$/])',
