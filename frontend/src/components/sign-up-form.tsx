@@ -1,16 +1,15 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import Alert from 'react-bootstrap/Alert';
-import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import { useForm } from 'react-hook-form';
 import { useSignUp } from '@/api/current-user';
-import { errorMessage } from '@/api/error-message';
 import { EMAIL_RULES } from '@/email-rules';
 import { MIN_PASSWORD_LENGTH, PASSWORD_RULES } from '@/password-rules';
+import { ErrorAlert } from './error-alert';
 import { PasswordField } from './password-field';
 import { showFieldErrors } from './show-field-errors';
+import { SubmitButton } from './submit-button';
 import { TextField } from './text-field';
 
 interface SignUpFormProps {
@@ -41,9 +40,7 @@ export function SignUpForm({ token, invitedEmail }: SignUpFormProps) {
 
   return (
     <Form noValidate onSubmit={submit}>
-      {signUp.isError && (
-        <Alert variant="danger">{errorMessage(signUp.error)}</Alert>
-      )}
+      <ErrorAlert error={signUp.error} />
       <TextField
         id="email"
         label="Email"
@@ -62,9 +59,9 @@ export function SignUpForm({ token, invitedEmail }: SignUpFormProps) {
         error={errors.password?.message}
         {...register('password', PASSWORD_RULES)}
       />
-      <Button type="submit" disabled={signUp.isPending || signUp.isSuccess}>
+      <SubmitButton isPending={signUp.isPending || signUp.isSuccess}>
         Create account
-      </Button>
+      </SubmitButton>
     </Form>
   );
 }

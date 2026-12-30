@@ -8,3 +8,7 @@ export const EMAIL_RULES = {
   required: 'Enter your email',
   validate: (email: string) => isEmail(email) || 'Enter a valid email',
 };
+
+export const OPTIONAL_EMAIL_RULES = {
+  validate: (email: string) => email === '' || EMAIL_RULES.validate(email),
+};

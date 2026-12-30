@@ -51,13 +51,17 @@ export function renderWithApi(ui: ReactNode): QueryClient {
   return client;
 }
 
-/** Answers each path, such as `/auth/me`, with its own response. */
+/**
+ * Answers each path, such as `/auth/me`, with its own response. The method can
+ * be given too, as in `POST /invitations`.
+ */
 export function answerWith(
   mock: jest.Mock,
   responses: Record<string, FakeResponse>,
 ): void {
-  mock.mockImplementation(async (url: string) => {
-    const response = responses[url.replace('/api', '')];
+  mock.mockImplementation(async (url: string, { method }: RequestInit) => {
+    const path = url.replace('/api', '');
+    const response = responses[`${method} ${path}`] ?? responses[path];
     if (!response) {
       throw new Error(`Unexpected request to ${url}`);
     }

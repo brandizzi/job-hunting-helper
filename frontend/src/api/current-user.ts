@@ -45,6 +45,20 @@ export function useLogout() {
   });
 }
 
+/** The backend logs the user out everywhere else. */
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (body: Schemas['ChangePasswordDto']) =>
+      apiPost('/auth/change-password', body),
+    gcTime: 0,
+  });
+}
+
+/** Whether the current password, needed to change it, is wrong. */
+export function isWrongPassword(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'wrong_password';
+}
+
 /** Whether the session is missing or expired. A failed login is not this. */
 export function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.code === 'unauthorized';

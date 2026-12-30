@@ -17,7 +17,10 @@ export function Header() {
         <Link href="/" className="navbar-brand me-auto">
           Job Hunting Helper
         </Link>
-        <span className="text-truncate text-body-secondary">{user?.email}</span>
+        <span className="d-none d-sm-inline text-truncate text-body-secondary">
+          {user?.email}
+        </span>
+        <Link href="/settings">Settings</Link>
         <Button
           variant="outline-secondary"
           size="sm"
