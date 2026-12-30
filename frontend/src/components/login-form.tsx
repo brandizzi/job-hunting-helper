@@ -7,15 +7,11 @@ import { useForm } from 'react-hook-form';
 import { ApiError, type Schemas } from '@/api/client';
 import { useLogin } from '@/api/current-user';
 import { errorMessage } from '@/api/error-message';
+import { EMAIL_RULES } from '@/email-rules';
 import { useCountdown } from '@/hooks/use-countdown';
 import { PASSWORD_RULES } from '@/password-rules';
 import { showFieldErrors } from './show-field-errors';
 import { TextField } from './text-field';
-
-const EMAIL_RULES = {
-  required: 'Enter your email',
-  pattern: { value: /^\S+@\S+$/, message: 'Enter a valid email' },
-};
 
 /** Whoever shows the form reacts to the change of the current user. */
 export function LoginForm() {

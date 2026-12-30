@@ -26,6 +26,17 @@ export function useLogin() {
   });
 }
 
+/** Creates an account from an invitation. The new user is then logged in. */
+export function useSignUp() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas['SignUpDto']) =>
+      apiPost<User>('/auth/signup', body),
+    onSuccess: (user) => replaceCurrentUser(client, user),
+    gcTime: 0,
+  });
+}
+
 export function useLogout() {
   const client = useQueryClient();
   return useMutation({
@@ -39,7 +50,10 @@ export function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.code === 'unauthorized';
 }
 
-/** Also removes all other data, which belongs to the previous user. */
+/**
+ * Also removes all other data, which belongs to the previous user, except that
+ * of queries marked with `meta: { isPublic: true }`.
+ */
 export async function replaceCurrentUser(
   client: QueryClient,
   user: User | null,
@@ -48,7 +62,8 @@ export async function replaceCurrentUser(
   await client.cancelQueries();
   client.setQueryData([CURRENT_USER], user);
   client.removeQueries({
-    predicate: ({ queryKey }) => queryKey[0] !== CURRENT_USER,
+    predicate: ({ queryKey, meta }) =>
+      queryKey[0] !== CURRENT_USER && !meta?.isPublic,
   });
 }
 
