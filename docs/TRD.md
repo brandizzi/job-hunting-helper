@@ -419,6 +419,9 @@ time-limited, single-use reset link for a given account. The operator sends it
 to the user, who sets a new password on the reset page. Adding email later
 only requires sending the same link automatically.
 
+The "forgot password" option itself waits for email support: see
+[issue 0005](issues/0005-forgot-password-by-email.md).
+
 ## 9. Testing
 
 ### 9.1 Levels
