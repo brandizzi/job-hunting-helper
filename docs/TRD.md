@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Version** | 0.8 |
-| **Date** | 2026-12-28 |
+| **Version** | 0.9 |
+| **Date** | 2026-12-30 |
 | **Scope** | MVP (Phase 1), as defined in the [PRD](PRD.md) version 0.10 |
 
 ### Changelog
@@ -19,6 +19,7 @@
 | 0.6 | Configuration variables updated to match the project skeleton. |
 | 0.7 | TanStack Query and React's own state replace Redux and RTK Query. |
 | 0.8 | Failed logins and password changes are slowed down with progressive delays. |
+| 0.9 | React Hook Form decided; returning to a page after logging in described. |
 
 ### How to read this document
 
@@ -52,6 +53,7 @@ section 1 or mark an item as decided.
 | Formatted-text editor | Tiptap | Decided |
 | Password reset by email | Not in the first release; see [section 8](#8-email-and-password-reset) | Decided |
 | Styling | Bootstrap | Decided |
+| Forms | React Hook Form | Decided |
 | Unit tests | Required for backend and frontend | Decided |
 | Backend integration tests, end-to-end tests | Wanted in addition to unit tests | Decided |
 | Packaging | Docker image | Decided |
@@ -356,7 +358,7 @@ requires `invitation.created_by` to be nullable.
 | Other state | `useState` | Decided | Stays in the component that uses it, or its closest shared parent. List filters go in the page URL, so they survive a reload. |
 | Description editor | Tiptap | Decided | See 6.5. |
 | Bootstrap components | `react-bootstrap` | Proposed | Modals, dropdowns and forms as React components, without Bootstrap's own JavaScript changing the page behind React's back. |
-| Forms | React Hook Form | Proposed | Suits long forms with repeated sections. |
+| Forms | React Hook Form | Decided | Suits long forms with repeated sections. |
 
 ### 6.3 Behaviour
 
@@ -365,7 +367,9 @@ requires `invitation.created_by` to be nullable.
   inputs.
 - Validation runs in the browser for quick feedback and always again on the
   server. Server errors appear next to their fields.
-- A `401` response sends the user to the login page and back afterwards.
+- A `401` response sends the user to the login page and back afterwards. The
+  page to return to is in the login page's address (`/login?next=…`), and is
+  ignored if it is outside the app, since anyone can write such a link.
 - Every page, including login, has a footer link to the source code of the
   running version. The AGPL requires modified versions used over a network to
   offer their source to users, so the address is configurable (`SOURCE_URL`).

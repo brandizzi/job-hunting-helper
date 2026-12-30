@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Open |
+| **Status** | Resolved on 2026-12-30 |
 | **Date** | 2026-12-28 |
 | **Resolve before** | Finishing the login page |
 | **Related** | [PRD](../PRD.md) section 7.1; [TRD](../TRD.md) sections 5.2 and 6.3 |
@@ -38,5 +38,5 @@ while the other two forms use the new one.
 
 ## When resolved
 
-Change the status of this issue. The PRD and TRD need no changes, unless the
-rule itself changes.
+The rule is in `frontend/src/password-rules.ts`, ready for the sign-up and
+change password forms. The PRD and TRD needed no changes.
